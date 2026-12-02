@@ -1,0 +1,3 @@
+The post-processing chain in src/cw/ (SSAO/mist, tilt-shift DOF, bloom, filmic grade, dither, grain)
+is ported from Cinderwatch (https://github.com/sigco3111/cinderwatch), derived from
+https://github.com/kevintngo, under the MIT License. See LICENSE-cinderwatch.

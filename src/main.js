@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createStageScene } from './stage-scene.js';
 import { THEMES } from './themes.js';
@@ -23,7 +24,8 @@ const data = await (await fetch('data/stages.json')).json();
 // ---- 렌더러 ----
 const wrap = $('#stage');
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-const PR = Math.min(window.devicePixelRatio || 1, 2);
+const PX = +(qs.get('px') || 1);          // 1 = 원본, 2 = 절반 해상도(픽셀 질감)
+const PR = Math.min(window.devicePixelRatio || 1, 2) / PX;
 renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -41,7 +43,21 @@ const target = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { 
 const composer = new EffectComposer(renderer, target);
 const renderPass = new RenderPass(new THREE.Scene(), camera);
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.2, 0.7, 0.92);
-composer.addPass(renderPass); composer.addPass(bloom); composer.addPass(new OutputPass());
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVig: { value: qs.get('post') === '0' ? 0 : 0.4 }, uGrain: { value: qs.get('post') === '0' ? 0 : 0.03 }, uTilt: { value: qs.get('post') === '0' ? 0 : 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: `varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uTime,uVig,uGrain,uTilt;
+  float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+  void main(){
+    vec2 c=vUv-.5; float ty=abs(c.y); float k=smoothstep(.18,.62,ty)*uTilt; vec3 col=texture2D(tDiffuse,vUv).rgb;
+    if(k>0.01){ vec2 px=vec2(1./1280.,1./800.)*3.5*k; vec3 a=col; a+=texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb; a+=texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb; a+=texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb; a+=texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb; col=a/5.; }
+    float vig=smoothstep(.95,.3,length(c*vec2(1.,.95))*1.25); col*=mix(1.-uVig,1.,vig);
+    float l=dot(col,vec3(.299,.587,.114)); col=mix(vec3(l),col,1.08);
+    col+=(h(gl_FragCoord.xy+uTime)-.5)*uGrain*(.4+.6*(1.-clamp(l,0.,1.)));
+    gl_FragColor=vec4(col,1.);
+  }`,
+});
+composer.addPass(renderPass); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(grade);
 
 function setView(dist, tgtY) {
   const az = THREE.MathUtils.degToRad(AZ), el = THREE.MathUtils.degToRad(EL);
@@ -194,7 +210,7 @@ addEventListener('resize', () => {
 const clock = new THREE.Clock(); let t = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1); t += dt;
-  controls.update();
+  controls.update(); grade.uniforms.uTime.value = (t * 60) % 997;
   if (cur) { cur.update(camera, t, dt); composer.render(dt); }
   requestAnimationFrame(frame);
 }
