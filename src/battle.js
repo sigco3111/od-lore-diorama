@@ -500,6 +500,7 @@ if (!noui) {
   .odbar button:disabled{opacity:.35;cursor:default}
   .odbar button.on{background:linear-gradient(#b3862f,#7d5a17);color:#1a1209;border-color:#e0bd68}
   #odtop{top:10px} #odacts{bottom:56px;flex-wrap:wrap;justify-content:center;max-width:94vw} #odlog{bottom:10px;max-width:92vw;color:#b8ac94;font-size:12px;font-weight:400;padding:5px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(min-width:641px){#odfig{left:auto!important;right:12px!important;top:48px!important;bottom:auto!important}}
   #odinfo{display:flex;align-items:center;gap:14px}
   .hudt{font:700 17px 'Gowun Batang',serif;color:#f1d98f;letter-spacing:.04em}.hudt small{font:500 11px 'Noto Sans KR';color:#a0937a;margin-left:3px}
   .hudside{padding:2px 10px;border-radius:2px;font-size:12px;font-weight:700;letter-spacing:.1em}.hudside.P{background:#1f3a5c;border:1px solid #4a76a8;color:#cfe3ff}.hudside.E{background:#4a1e1a;border:1px solid #a23a32;color:#ffd5cf}
