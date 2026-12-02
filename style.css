@@ -1,0 +1,47 @@
+:root{--bg:#10131b;--ink:#eef1f7;--dim:#9aa3b5;--line:#ffffff22;--acc:#ffb347;--blue:#4ea1ff;--red:#ff5a4a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 14px/1.45 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(6,8,14,.45) 100%)}
+.panel{position:fixed;background:rgba(14,17,26,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px #0006}
+#hud{left:18px;top:18px;padding:14px 18px 14px;max-width:340px}
+.brand{font:700 11px/1 system-ui,sans-serif;letter-spacing:.22em;color:var(--acc);text-transform:uppercase}
+.brand span{color:var(--dim);letter-spacing:.08em;margin-left:6px;font-weight:500}
+#hud h1{margin:8px 0 8px;font-size:22px;line-height:1.2;font-weight:700;text-shadow:0 2px 8px #0008}
+#st-badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#ffffff14;border:1px solid var(--line);color:#dfe5f1}
+.badge.theme{background:var(--acc);color:#1d1408;border-color:transparent;font-weight:700}
+#st-units{margin-top:10px;font-size:12.5px;color:var(--dim)}
+#st-units b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:baseline}
+#bar{left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 10px;max-width:calc(100vw - 20px);overflow-x:auto}
+#bar button{font:inherit;font-size:13px;color:var(--ink);background:#ffffff10;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
+#bar button:hover{background:#ffffff22}
+#bar button.on{background:var(--acc);color:#1d1408;border-color:transparent;font-weight:700}
+#bar button.wide{padding:7px 16px}
+#b-idx{color:var(--acc);font-weight:700;margin-right:4px}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+.seg{display:flex;gap:0;border-radius:9px;overflow:hidden;border:1px solid var(--line);flex:none}
+.seg button{border:0!important;border-radius:0!important;border-right:1px solid var(--line)!important}
+.seg button:last-child{border-right:0!important}
+#tip{position:fixed;pointer-events:none;padding:5px 10px;border-radius:8px;background:#0b0e16ee;border:1px solid var(--line);font-size:12.5px;opacity:0;transition:opacity .1s;transform:translate(12px,-34px);white-space:nowrap}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#10131bcc;color:var(--dim);font-size:15px;letter-spacing:.04em;transition:opacity .35s;pointer-events:none}
+#loading.off{opacity:0}
+#gallery{position:fixed;inset:0;background:rgba(10,12,19,.94);backdrop-filter:blur(8px);overflow:auto;padding:22px 26px 40px;z-index:10}
+#gallery[hidden]{display:none}
+.g-head{display:flex;justify-content:space-between;align-items:center;max-width:1500px;margin:0 auto 16px}
+.g-head h2{margin:0;font-size:22px}.g-head small{color:var(--dim);font-weight:400;font-size:13px;margin-left:8px}
+.g-head button{font:inherit;color:var(--ink);background:#ffffff12;border:1px solid var(--line);border-radius:9px;padding:7px 14px;cursor:pointer}
+#g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;max-width:1500px;margin:0 auto}
+.card{position:relative;border-radius:12px;overflow:hidden;background:#171b27;border:1px solid var(--line);cursor:pointer;transition:transform .14s,border-color .14s}
+.card:hover{transform:translateY(-3px);border-color:var(--acc)}
+.card.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.card .im{aspect-ratio:3/2;background:linear-gradient(#1c2130,#141824);display:grid;place-items:center;color:#566}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+.card .meta{padding:9px 12px 11px}
+.card .t{font-weight:600;font-size:14px}
+.card .s{font-size:11.5px;color:var(--dim);margin-top:2px}
+.card .tag{position:absolute;left:8px;top:8px;font-size:11px;padding:2px 8px;border-radius:999px;background:#0009;border:1px solid var(--line)}
+body.noui #hud,body.noui #bar,body.noui #vig{display:none}
+@media (max-width:640px){#hud{left:10px;top:10px;padding:10px 14px;max-width:calc(100vw - 20px)}#hud h1{font-size:17px;margin:6px 0}#st-units{display:none}#bar{bottom:10px;justify-content:flex-start}}
