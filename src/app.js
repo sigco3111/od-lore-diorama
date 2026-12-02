@@ -26,7 +26,7 @@ const cam = R.cam;
 let span = 10, ty = 1;
 function aim() {
   const aspect = R.dw / R.dh;
-  const h = Math.max(span * 0.95, span * 1.5 / aspect) / VIEW.zoom;
+  const h = Math.max(span * 0.95, span * 1.32 / aspect) / VIEW.zoom;
   cam.left = -h * aspect / 2; cam.right = h * aspect / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.near = 1; cam.far = 210;
   const e = VIEW.el, d = new THREE.Vector3(Math.cos(e) * Math.sin(VIEW.yaw), Math.sin(e), Math.cos(e) * Math.cos(VIEW.yaw));
   const tgt = new THREE.Vector3(0, ty, 0), dist = 90;
