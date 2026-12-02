@@ -2,7 +2,9 @@ import * as THREE from 'three';
 
 // 복셀 그리드(Uint32Array, 0 = 빈칸, bit24 | 0xRRGGBB = 색) -> 면 컬링 + 정점 AO 메시
 export const FILLED = 0x1000000;
-export const pack = (hex) => (hex & 0xffffff) | FILLED;
+// paint: 이후 setVox가 기록하는 표면 속성(레이어/흔들림). bit25-28 layer+1, bit29 sway
+export const paint = { layer: -1, sway: 0 };
+export const pack = (hex) => (hex & 0xffffff) | FILLED | ((paint.layer + 1) << 25) | (paint.sway ? (1 << 29) : 0);
 
 const colCache = new Map();
 function lin(hex) {
@@ -35,7 +37,8 @@ const AO_CURVE = [0.5, 0.68, 0.85, 1.0];
 export function buildGeometry(g, opts = {}) {
   const vs = opts.vs ?? 0.25, gain = opts.gain ?? 1, aoK = opts.ao ?? 1;
   const ox = opts.origin?.[0] ?? 0, oy = opts.origin?.[1] ?? 0, oz = opts.origin?.[2] ?? 0;
-  const pos = [], nor = [], col = [], idx = [];
+  const pos = [], nor = [], col = [], idx = [], uvs = [], surf = [];
+  const emis = opts.emis ?? 0, rough = opts.rough ?? 0.92;
   const dims = [g.X, g.Y, g.Z];
   const p = [0, 0, 0], n = [0, 0, 0], q = [0, 0, 0];
   const solid = (x, y, z) => getVox(g, x, y, z) !== 0;
@@ -43,6 +46,7 @@ export function buildGeometry(g, opts = {}) {
     const v = g.d[gi(g, x, y, z)];
     if (!v) continue;
     const base = lin(v & 0xffffff);
+    const layer = ((v >>> 25) & 15) - 1, lyr = layer < 0 ? 8 : layer, sway = (v >>> 29) & 1;
     for (let d = 0; d < 3; d++) {
       for (let s = -1; s <= 1; s += 2) {
         const nx = x + (d === 0 ? s : 0), ny = y + (d === 1 ? s : 0), nz = z + (d === 2 ? s : 0);
@@ -69,6 +73,11 @@ export function buildGeometry(g, opts = {}) {
           pos.push(ox + p[0] * vs, oy + p[1] * vs, oz + p[2] * vs);
           n[0] = n[1] = n[2] = 0; n[d] = s; nor.push(n[0], n[1], n[2]);
           col.push(base[0] * k * gain, base[1] * k * gain, base[2] * k * gain);
+          // 면 평면 UV (4복셀 = 텍스처 1회 반복) + 복셀별 오프셋으로 반복감 제거
+          const ho = ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) >>> 0, jx = (ho & 15) / 16, jy = ((ho >>> 4) & 15) / 16;
+          const pu = (d === 1 ? p[0] : (d === 0 ? p[2] : p[0])), pv = (d === 1 ? p[2] : p[1]);
+          uvs.push(pu * 0.25 + jx, pv * 0.25 + jy);
+          surf.push(lyr, rough, sway ? 0.5 : 0, emis);
         }
         if (aos[0] + aos[2] >= aos[1] + aos[3]) idx.push(start, start + 1, start + 2, start, start + 2, start + 3);
         else idx.push(start + 1, start + 2, start + 3, start + 1, start + 3, start);
@@ -79,6 +88,8 @@ export function buildGeometry(g, opts = {}) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('aSurf', new THREE.Float32BufferAttribute(surf, 4));
   geo.setIndex(idx);
   geo.computeBoundingSphere();
   geo.computeBoundingBox();

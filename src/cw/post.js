@@ -2,7 +2,8 @@
 // Copyright (c) 2026 kevintngo, MIT License. See NOTICE.
 // atmo (SSAO + mist + point-light scatter) -> dof (tilt-shift) -> bloom x2 -> filmic comp + dither -> nearest upsample + grain
 import * as THREE from 'three';
-const HASH = {}; const SH = { uTime: { value: 0 } }; const G = { phase: 'play' }; function scheduleShadows() {}
+import { SH } from './gfx.js';
+const HASH = {}; const G = { phase: 'play' }; function scheduleShadows() {}
 
 const R = {
   renderer: null, scene: null, cam: null, canvas: null,
@@ -253,4 +254,4 @@ export function renderFrame() {
   u = M.up.uniforms; u.tColor.value = T.final.texture; u.uTex.value.set(R.iw, R.ih); u.uOut.value.set(R.dw, R.dh); u.uSeed.value = (SH.uTime.value * 60 % 1000) * 7.13;
   fsPass(M.up, null);
 }
-export { R, SH };
+export { R };

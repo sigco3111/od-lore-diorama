@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { createStageScene } from './stage-scene.js';
 import { VS } from './diorama.js';
-import { initRenderer, resizeRenderer, renderFrame, R, SH } from './cw/post.js';
+import { initRenderer, resizeRenderer, renderFrame, R } from './cw/post.js';
+import { SH } from './cw/gfx.js';
 
 const qs = new URLSearchParams(location.hash.slice(1));
 const si = Math.min(39, Math.max(0, (+qs.get('s') || 1) - 1));
@@ -15,7 +16,7 @@ R.maxPix = +(qs.get('mp') || 690000); R.maxIH = +(qs.get('ih') || 620);
 resizeRenderer();
 addEventListener('resize', resizeRenderer);
 
-const sc = createStageScene(data, si, { unitMode: unit, showSquad: true, particles: false });
+const sc = createStageScene(data, si, { unitMode: unit, showSquad: true, particles: false, cw: true });
 await sc.setUnitMode(unit); await sc.ready();
 const scene = sc.scene;
 scene.background = null; scene.fog = null;

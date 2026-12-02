@@ -8,14 +8,14 @@ export function unitLabel(data, id, team) {
 }
 
 /** 한 스테이지의 3D 장면. unitMode: 'sprite' | 'voxel' | 'none' */
-export function createStageScene(data, stageIdx, { unitMode = 'sprite', showSquad = true, particles = true, thumb = false } = {}) {
+export function createStageScene(data, stageIdx, { unitMode = 'sprite', showSquad = true, particles = true, thumb = false, cw = false } = {}) {
   const stage = data.stages[stageIdx];
   const scene = new THREE.Scene();
   const th = null;
   const unitTiles = new Set();
   stage.player.forEach((p) => unitTiles.add(p[0] + ',' + p[1]));
   stage.enemy.forEach((e) => unitTiles.add(e[2] + ',' + e[3]));
-  const dio = buildDiorama(stage, stageIdx, unitTiles);
+  const dio = buildDiorama(stage, stageIdx, unitTiles, { cw });
   const T = dio.th;
   scene.background = skyTexture(T);
   scene.fog = new THREE.FogExp2(new THREE.Color(T.fog), T.fogD);
@@ -30,6 +30,10 @@ export function createStageScene(data, stageIdx, { unitMode = 'sprite', showSqua
   Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 60 });
   sun.shadow.mapSize.set(thumb ? 1024 : 2048, thumb ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2.5;
   scene.add(sun); scene.add(sun.target);
+  if (cw) { // 역광/채움: 그림자 쪽을 차가운 색으로 살려 형태를 읽히게 함
+    const rim = new THREE.DirectionalLight(new THREE.Color(T.hemi[0]).lerp(new THREE.Color(0x6a88ff), 0.5), 0.55);
+    rim.position.set(-T.pos[0] * 1.2, T.pos[1] * 0.6, -T.pos[2] * 1.4); scene.add(rim);
+  }
 
   // 바닥 그림자(받침대 아래)
   const plate = new THREE.Mesh(new THREE.CircleGeometry(Math.max(...dio.size) * 0.9, 48), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.0 }));
@@ -62,8 +66,8 @@ export function createStageScene(data, stageIdx, { unitMode = 'sprite', showSqua
     update(camera, t, dt) {
       actors.forEach((a) => a.update(camera, t));
       if (pts) pts.userData.update(t, dt);
-      if (dio.isLava) { dio.waterMat.forEach((m) => { const k = 0.92 + 0.12 * Math.sin(t * 1.3); m.color.setScalar(k); }); }
-      else dio.waterMat.forEach((m) => { m.opacity = T.water.opacity + 0.04 * Math.sin(t * 0.9); });
+      if (!cw && dio.isLava) { dio.waterMat.forEach((m) => { const k = 0.92 + 0.12 * Math.sin(t * 1.3); m.color.setScalar(k); }); }
+      else if (!cw) dio.waterMat.forEach((m) => { m.opacity = T.water.opacity + 0.04 * Math.sin(t * 0.9); });
       dio.lights.forEach((l, i) => { l.intensity = (l.userData.base ??= l.intensity) * (0.9 + 0.12 * Math.sin(t * 7 + i * 1.7) + 0.05 * Math.sin(t * 13 + i)); });
     },
     dispose() {
