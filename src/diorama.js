@@ -231,7 +231,7 @@ export function buildDiorama(stage, stageIdx, unitTiles = new Set(), opts = {}) 
       decorateTile(g, glow, th, stage.theme, cx0, ch, cz0, rng, occupied, isF, nb);
     }
     // 용암 테마: 흑요석 갈라진 틈
-    if (stage.theme === 'lava' && !isF && rng() < 0.35) setVox(glow, cx0 + Math.floor(rng() * 4), ch - 1, cz0 + Math.floor(rng() * 4), 0xff6a1f, true);
+    if (stage.theme === 'lava' && !isF && rng() < (CW ? 0.12 : 0.35)) setVox(glow, cx0 + Math.floor(rng() * 4), ch - 1, cz0 + Math.floor(rng() * 4), 0xff6a1f, true);
     if (stage.theme === 'dungeon' && !isF && !occupied && rng() < 0.04) {
       // 돌기둥
       const px = cx0 + 1, pz = cz0 + 1, hh = 6;
@@ -241,7 +241,7 @@ export function buildDiorama(stage, stageIdx, unitTiles = new Set(), opts = {}) 
   }
   // 눈 테마: 위가 비어 있는 상단 복셀에 눈 덮개 한 겹 (나무 윗부분 제외)
   const geoMain = buildGeometry(g, { vs: VS, ao: 0.85 });
-  const geoGlow = buildGeometry(glow, { vs: VS, ao: 0.4, gain: CW ? 1.0 : 1.7, emis: CW ? 0.3 : 0 });
+  const geoGlow = buildGeometry(glow, { vs: VS, ao: 0.4, gain: CW ? 1.0 : 1.7, emis: CW ? (stage.theme === 'lava' ? 0.1 : 0.22) : 0 });
 
   const group = new THREE.Group();
   const MT = CW ? cwMaterials() : null;
