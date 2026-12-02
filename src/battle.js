@@ -471,7 +471,7 @@ async function animDeath(u) {
 }
 
 // ===== 게임 상태 =====
-let sel = null, mode = null, auto = false, speed = 1, reach = [], tgts = [], busy = false;
+let sel = null, mode = null, auto = false, speed = +(hp.get("speed") || 1), reach = [], tgts = [], busy = false;
 let skI = 0;
 const ui = {};
 if (!noui) {
