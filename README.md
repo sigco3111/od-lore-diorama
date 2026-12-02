@@ -13,7 +13,7 @@
 
 | 용암 (복셀 피겨) | 사막 (복셀 피겨) |
 |---|---|
-| ![용암](docs/stage26-lava-voxel.jpg) | ![사막](docs/stage22-desert-voxel.jpg) |
+| ![용암](docs/stage26-lava-voxel.jpg) | ![사막](docs/stage23-desert.jpg) |
 
 ![던전](docs/stage37-dungeon.jpg)
 
