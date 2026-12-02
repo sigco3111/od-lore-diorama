@@ -117,13 +117,21 @@ function drawHp(u) {
   o.hpTex.needsUpdate = true;
 }
 function spritePng(u) { return `assets/sprites/${C.CLASSES[u.id].sprite}_${u.team === 'P' ? 'p' : 'e'}.png`; }
-async function makeUnitObj(u) {
-  const root = new THREE.Group();
-  let bodyMat = null, body = null;
+let figMode = (() => { try { return localStorage.getItem('od-unit-mode') === 'sprite' ? 'sprite' : 'voxel'; } catch (e) { return 'voxel'; } })();
+function spriteBody(u) {
+  const tex = tl.load(spritePng(u)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const bodyMat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, transparent: true });
+  bodyMat.emissiveMap = tex; bodyMat.emissive = new THREE.Color(0.55, 0.55, 0.55);
+  const body = new THREE.Mesh(new THREE.PlaneGeometry(UNIT_H * 0.667, UNIT_H).translate(0, UNIT_H / 2, 0), bodyMat);
+  body.castShadow = true;
+  return { body, bodyMat };
+}
+async function makeBody(u) {
+  if (figMode === 'sprite') return spriteBody(u);
   const file = `${C.CLASSES[u.id].sprite}_${u.team === 'P' ? 'p' : 'e'}`;
   try {
     const geo = await voxelFigureGeometry(file);
-    bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, transparent: true });
+    const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, transparent: true });
     const glow = { value: 0.3 };
     bodyMat.userData.uGlow = glow;
     bodyMat.onBeforeCompile = (sh) => {
@@ -132,14 +140,24 @@ async function makeUnitObj(u) {
         .replace('#include <common>', '#include <common>\nuniform float uGlow;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * uGlow;');
     };
-    body = new THREE.Mesh(geo, bodyMat);
+    const body = new THREE.Mesh(geo, bodyMat);
     body.castShadow = true; body.receiveShadow = true;
-  } catch (e) { // 변환 실패 시 스프라이트 평면 폴백
-    const tex = tl.load(spritePng(u)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    bodyMat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, transparent: true });
-    body = new THREE.Mesh(new THREE.PlaneGeometry(UNIT_H * 0.667, UNIT_H).translate(0, UNIT_H / 2, 0), bodyMat);
-    body.castShadow = true;
+    return { body, bodyMat };
+  } catch (e) { return spriteBody(u); }
+}
+async function setFigMode(m) {
+  figMode = m; try { localStorage.setItem('od-unit-mode', m); } catch (e) {}
+  for (const [u, o] of unitObjs) {
+    if (u.hp <= 0) continue;
+    const nb = await makeBody(u);
+    o.root.remove(o.body); if (o.body.geometry && figMode === 'sprite') { /* 복셀 지오메트리는 캐시 공유라 폐기하지 않음 */ }
+    o.root.add(nb.body); o.body = nb.body; o.mat = nb.bodyMat;
   }
+  markDone();
+}
+async function makeUnitObj(u) {
+  const root = new THREE.Group();
+  const { body, bodyMat } = await makeBody(u);
   root.add(body);
   const tc = u.team === 'P' ? 0x3f8fff : 0xff4646;
   const disc = new THREE.Mesh(new THREE.CircleGeometry(0.36, 28), new THREE.MeshBasicMaterial({ color: tc, transparent: true, opacity: 0.42, depthWrite: false }));
@@ -511,6 +529,11 @@ if (!noui) {
   ui.info = top.querySelector('#odinfo'); ui.acts = acts; ui.log = log;
   top.querySelector('#odauto').onclick = (e) => { auto = !auto; e.target.textContent = '위임 ' + (auto ? 'ON' : 'OFF'); e.target.classList.toggle('on', auto); loop(); };
   top.querySelector('#odspd').onclick = (e) => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = '속도 x' + speed; };
+  const fg = document.createElement('button'); fg.id = 'odfig';
+  fg.style.cssText = "position:fixed;left:62px;bottom:12px;z-index:30;height:42px;padding:0 12px;color:#e9dfc8;background:rgba(26,20,15,.88);border:1px solid #8f6f2c;border-radius:21px;cursor:pointer;font:700 12px 'Noto Sans KR',system-ui,sans-serif";
+  const fgl = () => { fg.textContent = figMode === 'sprite' ? '🖼 스프라이트' : '🧊 복셀 피겨'; fg.title = '유닛 표시 전환 (스프라이트 / 복셀 피겨)'; };
+  fgl(); fg.onclick = async (e) => { e.stopPropagation(); fg.disabled = true; await setFigMode(figMode === 'sprite' ? 'voxel' : 'sprite'); fgl(); fg.disabled = false; };
+  document.body.appendChild(fg);
   top.querySelector('#odquit').onclick = () => { location.href = 'index.html'; };
 }
 function refreshUi() {
@@ -695,6 +718,9 @@ el_.addEventListener('wheel', (e) => { zoom = Math.max(0.6, Math.min(2.5, zoom *
 let last = performance.now();
 const t0 = last;
 function frame(now) {
+  if (SH.uOcc) { let n = 0; cam.updateMatrixWorld(); const ov = new THREE.Vector3();
+    for (const [u, o] of unitObjs) { if (u.hp <= 0 || !o.root.visible || n >= 16) continue; o.root.getWorldPosition(ov); ov.y += UNIT_H * 0.5; SH.uOcc.value[n++].copy(ov).applyMatrix4(cam.matrixWorldInverse); }
+    SH.uOccN.value = n; }
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = (now - t0) / 1000;
   SH.uTime.value = t;

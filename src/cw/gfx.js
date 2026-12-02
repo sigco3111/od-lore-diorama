@@ -186,7 +186,7 @@ const SH = {
   uTime: { value: 0 }, uTexA: { value: null }, uTexH: { value: null }, uBump: { value: 0.055 },
   uSky: { value: new THREE.Color(0.012, 0.022, 0.045) }, uWind: { value: 1 },
   uCover: { value: new THREE.Vector4(0, 0.55, 0.3, 0.5) }, uCoverCol: { value: new THREE.Vector3(1, 1, 1) }, uCoverP: { value: new THREE.Vector4(0.7, 0.6, 0.0, 0.0) },
-  uWat: { value: new THREE.Vector4(0, 1, 1, 0) }, uWatA: { value: new THREE.Vector3(0.012, 0.02, 0.03) }, uWatB: { value: new THREE.Vector3(0.3, 0.4, 0.5) },
+  uOcc: { value: Array.from({ length: 16 }, () => new THREE.Vector3()) }, uOccN: { value: 0 }, uWat: { value: new THREE.Vector4(0, 1, 1, 0) }, uWatA: { value: new THREE.Vector3(0.012, 0.02, 0.03) }, uWatB: { value: new THREE.Vector3(0.3, 0.4, 0.5) },
 };
 
 function litMaterial(kind, params = {}) {
@@ -195,7 +195,7 @@ function litMaterial(kind, params = {}) {
   mat.customProgramCacheKey = () => 'cw-' + kind;
   mat.onBeforeCompile = sh => {
     sh.uniforms.uTime = SH.uTime; sh.uniforms.uTexA = SH.uTexA; sh.uniforms.uTexH = SH.uTexH; sh.uniforms.uBump = SH.uBump; sh.uniforms.uSky = SH.uSky; sh.uniforms.uWind = SH.uWind;
-    sh.uniforms.uCover = SH.uCover; sh.uniforms.uCoverCol = SH.uCoverCol; sh.uniforms.uCoverP = SH.uCoverP; sh.uniforms.uWat = SH.uWat; sh.uniforms.uWatA = SH.uWatA; sh.uniforms.uWatB = SH.uWatB;
+    sh.uniforms.uCover = SH.uCover; sh.uniforms.uCoverCol = SH.uCoverCol; sh.uniforms.uCoverP = SH.uCoverP; sh.uniforms.uOcc = SH.uOcc; sh.uniforms.uOccN = SH.uOccN; sh.uniforms.uWat = SH.uWat; sh.uniforms.uWatA = SH.uWatA; sh.uniforms.uWatB = SH.uWatB;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 aSurf; varying vec4 vSurf; varying vec2 vTuv; uniform float uTime; uniform float uWind;
@@ -215,6 +215,7 @@ ${world ? `if (aSurf.z > 0.0) {
       .replace('#include <common>', `#include <common>
 precision highp sampler2DArray;
 uniform sampler2DArray uTexA; uniform sampler2DArray uTexH; uniform float uBump; uniform float uTime; uniform vec3 uSky;
+uniform vec3 uOcc[16]; uniform int uOccN;
 uniform vec4 uCover; uniform vec3 uCoverCol; uniform vec4 uCoverP; uniform vec4 uWat; uniform vec3 uWatA; uniform vec3 uWatB;
 varying vec4 vSurf; varying vec2 vTuv;
 ${world ? 'varying vec3 vWpos;' : ''}
@@ -236,6 +237,14 @@ float cwRipple(vec2 p, float t, float flow) {
   return a * 1.0 + b * 0.9 + c * 0.15;
 }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+${water ? '' : `{
+  // 유닛 가림 방지: 유닛 앞(카메라 쪽)에서 유닛을 덮는 지형/오브젝트를 디더링으로 반투명 처리
+  vec3 vp = -vViewPosition; float oa = 1.0;
+  for (int i = 0; i < 16; i++) { if (i >= uOccN) break;
+    vec3 U = uOcc[i]; vec2 q = (vp.xy - U.xy) / vec2(0.5, 0.62);
+    if (vp.z > U.z + 0.3) oa = min(oa, mix(0.28, 1.0, smoothstep(0.55, 1.0, length(q)))); }
+  if (oa < 0.999) { vec2 fc = floor(gl_FragCoord.xy); float bay = fract(dot(fc, vec2(0.06711056, 0.00583715))); bay = fract(52.9829189 * bay); if (bay > oa) discard; }
+}`}
 float cwL = floor(vSurf.x + 0.5);
 ${water ? `vec4 cwT = vec4(0.5);
 float wMask = 0.0, wHeat = 0.0, wFlow = uTime * uWat.y;
