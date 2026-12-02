@@ -93,8 +93,8 @@ assets/                    스프라이트, 음악, 이펙트, 텍스처, 모델
 ```
 
 ## 라이선스와 크레딧
-- 맵 데이터와 유닛 스프라이트는 [od-lore](https://github.com/sigco3111/od-lore)에서 가져왔습니다. 스프라이트는 원 프로젝트에서 AI 이미지 생성으로 제작한 것이며, 재사용 조건은 프로젝트 소유자 판단에 따릅니다.
+- 이 저장소는 MIT 라이선스입니다 (`LICENSE`). AI 이미지 생성으로 만든 유닛 스프라이트와 스토리 일러스트도 같은 MIT 라이선스로 배포합니다. 스프라이트와 맵 데이터는 [od-lore](https://github.com/sigco3111/od-lore)에서 가져왔습니다.
+- 예외로, 화염구·고드름 이펙트 2종은 Clint Bellanger의 CC-BY 3.0 에셋이며 크레딧을 유지합니다. 그 외 외부 에셋(지형 테마 텍스처, 음악, 효과음, 스킬 이펙트 등)도 각 원 라이선스를 따릅니다. 출처와 라이선스는 [CREDITS.md](CREDITS.md)에 정리했습니다.
 - 후처리 렌더러: [Cinderwatch](https://github.com/sigco3111/cinderwatch) (MIT, Copyright (c) 2026 kevintngo). `NOTICE`, `LICENSE-cinderwatch` 참고
 - Three.js (MIT, `vendor/three/LICENSE`)
-- 지형 텍스처, 모델, 음악, 효과음 등 외부 에셋의 출처와 라이선스는 [CREDITS.md](CREDITS.md)에 정리했습니다
 - `classic.html`은 초기 단순 렌더러 버전입니다
