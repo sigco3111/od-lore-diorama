@@ -4,7 +4,7 @@ import { UnitActor, textureReady } from './units.js';
 
 export function unitLabel(data, id, team) {
   const c = data.classes[id];
-  return { name: c.name, sprite: `${c.sprite}_${team === 'P' ? 'p' : 'e'}` };
+  return { name: window.I18N ? window.I18N.n(c.name) : c.name, sprite: `${c.sprite}_${team === 'P' ? 'p' : 'e'}` };
 }
 
 /** 한 스테이지의 3D 장면. unitMode: 'sprite' | 'voxel' | 'none' */

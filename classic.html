@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>오드 로어: 디오라마 · 클래식</title>
-<meta name="description" content="오드 로어: 재기의 부대의 40개 전장을 3D 복셀 디오라마로 감상하는 갤러리 뷰어">
+<title data-en="ODD LORE: DIORAMA · Classic">오드 로어: 디오라마 · 클래식</title>
+<meta name="description" content="오드 로어: 재기의 부대의 40개 전장을 3D 복셀 디오라마로 감상하는 갤러리 뷰어" data-en-content="A gallery viewer for the 40 battlefields of ODD LORE as 3D voxel dioramas">
 <link rel="stylesheet" href="style.css">
+<script src="src/i18n.js?v=1"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -13,37 +14,37 @@
 <div id="vig"></div>
 
 <header id="hud" class="panel">
-  <div class="brand">OD LORE <span>복셀 디오라마</span></div>
+  <div class="brand">OD LORE <span data-en="Voxel Diorama">복셀 디오라마</span></div>
   <h1 id="st-name">…</h1>
   <div id="st-badges"></div>
   <div id="st-units"></div>
 </header>
 
 <nav id="bar" class="panel">
-  <button id="b-prev" title="이전 전장 (←)">◀</button>
-  <button id="b-gal" class="wide" title="전체 갤러리 (Tab)"><span id="b-idx">1 / 40</span> 갤러리</button>
-  <button id="b-next" title="다음 전장 (→)">▶</button>
+  <button id="b-prev" title="이전 전장 (←)" data-en-title="Previous battlefield (←)">◀</button>
+  <button id="b-gal" class="wide" title="전체 갤러리 (Tab)" data-en-title="Full gallery (Tab)"><span id="b-idx">1 / 40</span> <span data-en="Gallery">갤러리</span></button>
+  <button id="b-next" title="다음 전장 (→)" data-en-title="Next battlefield (→)">▶</button>
   <i class="sep"></i>
-  <div class="seg" id="seg-unit" title="유닛 표시 (1·2·3)">
-    <button data-u="sprite" class="on">스프라이트</button>
-    <button data-u="voxel">복셀 피겨</button>
-    <button data-u="none">없음</button>
+  <div class="seg" id="seg-unit" title="유닛 표시 (1·2·3)" data-en-title="Unit display (1·2·3)">
+    <button data-u="sprite" class="on" data-en="Sprite">스프라이트</button>
+    <button data-u="voxel" data-en="Voxel figure">복셀 피겨</button>
+    <button data-u="none" data-en="None">없음</button>
   </div>
   <i class="sep"></i>
-  <button id="b-squad" class="tog on" title="아군 표시">아군</button>
-  <button id="b-rot" class="tog on" title="자동 회전 (R)">회전</button>
-  <button id="b-grid" class="tog" title="격자 (G)">격자</button>
-  <button id="b-shot" title="스크린샷 저장 (P)">📷</button>
+  <button id="b-squad" class="tog on" title="아군 표시" data-en-title="Show allies" data-en="Allies">아군</button>
+  <button id="b-rot" class="tog on" title="자동 회전 (R)" data-en-title="Auto rotate (R)" data-en="Rotate">회전</button>
+  <button id="b-grid" class="tog" title="격자 (G)" data-en-title="Grid (G)" data-en="Grid">격자</button>
+  <button id="b-shot" title="스크린샷 저장 (P)" data-en-title="Save screenshot (P)">📷</button>
 </nav>
 
 <div id="tip"></div>
-<div id="loading"><div>복셀을 쌓는 중…</div></div>
+<div id="loading"><div data-en="Stacking voxels…">복셀을 쌓는 중…</div></div>
 
 <section id="gallery" hidden>
-  <div class="g-head"><h2>전장 갤러리 <small>40개 스테이지</small></h2><button id="g-close">닫기 ✕</button></div>
+  <div class="g-head"><h2><span data-en="Battlefield Gallery">전장 갤러리</span> <small data-en="40 stages">40개 스테이지</small></h2><button id="g-close" data-en="Close ✕">닫기 ✕</button></div>
   <div id="g-grid"></div>
 </section>
 
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js?v=2"></script>
 </body>
 </html>

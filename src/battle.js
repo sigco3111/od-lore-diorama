@@ -8,6 +8,7 @@ import { SH } from './cw/gfx.js';
 import { THEMES } from './themes.js';
 
 const C = window.Core;
+const L = window.I18N.L, N = window.I18N.n, GN = window.I18N.grp;
 const hp = new URLSearchParams(location.hash.slice(1));
 const stage = +(hp.get('s') || 0);
 const noui = hp.has('noui');
@@ -386,11 +387,11 @@ function fxFor(u, S) {
   if (S.kind === 'selfheal') return { hit: 'holy/heal', w: 1.5, self: true };
   if (S.kind === 'aoeheal') return { hit: 'holy/heal-aoe', w: (S.r || 1) * 2 + 1.6, charge: 'arcane/spell-charge' };
   const aoe = S.kind === 'aoe';
-  if (S.kind === 'drain') return { hit: /흡혈|흡수|영혼/.test(S.name) || !/죽음|썩은/.test(S.name) ? 'shadow/soul-drain' : 'shadow/dark-explosion', w: 2.0, charge: 'arcane/spell-charge' };
-  if (/거미줄|가지|채찍|덩굴/.test(S.name)) return { hit: 'nature/vine-whip', w: aoe ? 3.0 : 1.8 };
-  if (/석화|전송|반사/.test(S.name)) return { hit: 'arcane/mana-burst', w: 1.8, charge: 'arcane/spell-charge' };
+  if (S.kind === 'drain') return { hit: /흡혈|흡수|영혼/.test(S.key) || !/죽음|썩은/.test(S.key) ? 'shadow/soul-drain' : 'shadow/dark-explosion', w: 2.0, charge: 'arcane/spell-charge' };
+  if (/거미줄|가지|채찍|덩굴/.test(S.key)) return { hit: 'nature/vine-whip', w: aoe ? 3.0 : 1.8 };
+  if (/석화|전송|반사/.test(S.key)) return { hit: 'arcane/mana-burst', w: 1.8, charge: 'arcane/spell-charge' };
   const rng = c.rmax > 1 && !c.magic;
-  for (const [re, a, b, w1, w2, ch] of FXR) if (re.test(S.name)) { if (rng && /^melee\//.test(aoe ? b : a)) break; return { hit: aoe ? b : a, w: aoe ? Math.max(w2, (S.r || 1) * 2 + 1.4) : w1, charge: ch }; }
+  for (const [re, a, b, w1, w2, ch] of FXR) if (re.test(S.key)) { if (rng && /^melee\//.test(aoe ? b : a)) break; return { hit: aoe ? b : a, w: aoe ? Math.max(w2, (S.r || 1) * 2 + 1.4) : w1, charge: ch }; }
   if (rng) return { hit: aoe ? 'impacts/hit-spark' : 'impacts/bullet-impact', w: aoe ? 3.0 : 1.4 };
   if (S.kind === 'drain') return { hit: 'shadow/soul-drain', w: 2.0, charge: 'arcane/spell-charge' };
   if (c.magic) return { hit: 'arcane/mana-burst', w: aoe ? 3.2 : 1.8, charge: 'arcane/spell-charge' };
@@ -429,7 +430,7 @@ async function cutIn(u, S, enemy) {
   im.style.cssText = `position:absolute;${enemy ? 'right' : 'left'}:3%;bottom:0;height:150%;width:42%;object-fit:contain;object-position:${enemy ? 'right' : 'left'} bottom;filter:drop-shadow(0 0 18px ${col});${enemy ? '' : ''}`;
   const tx = document.createElement('div');
   tx.style.cssText = `position:relative;margin:0 5%;max-width:52%;text-align:${enemy ? 'left' : 'right'};color:#fff;font:700 clamp(30px,7vw,84px)/1.05 'Gowun Batang','Noto Sans KR',serif;text-shadow:0 0 22px ${col},0 3px 0 #000;letter-spacing:.04em`;
-  tx.innerHTML = `<div style="font:500 clamp(12px,2vw,22px) 'Noto Sans KR',sans-serif;color:${col};letter-spacing:.3em;text-shadow:0 1px 2px #000">${c.name} · 필살기</div>${S.name}`;
+  tx.innerHTML = `<div style="font:500 clamp(12px,2vw,22px) 'Noto Sans KR',sans-serif;color:${col};letter-spacing:.3em;text-shadow:0 1px 2px #000">${N(c.name)} · ${L('필살기', 'ULTIMATE')}</div>${N(S.key)}`;
   try { await Promise.race([im.decode(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* 로드 실패는 이미지 없이 진행 */ }
   el.append(bg, ln, im, tx); document.body.appendChild(el);
   const sl = enemy ? '-100%' : '100%';
@@ -522,17 +523,17 @@ if (!noui) {
   #odend button{margin-top:18px;background:linear-gradient(#b3862f,#7d5a17);color:#1a1209;border:1px solid #e0bd68;border-radius:3px;padding:9px 26px;font:800 14px 'Noto Sans KR';cursor:pointer}`;
   document.head.appendChild(css);
   const top = document.createElement('div'); top.className = 'odbar'; top.id = 'odtop';
-  top.innerHTML = `<span id="odinfo"></span><button id="odauto">위임 OFF</button><button id="odspd">속도 x1</button><button id="odquit">로비로</button>`;
+  top.innerHTML = `<span id="odinfo"></span><button id="odauto">${L('위임 OFF', 'Auto OFF')}</button><button id="odspd">${L('속도', 'Speed')} x1</button><button id="odquit">${L('로비로', 'Lobby')}</button>`;
   document.body.appendChild(top);
   const acts = document.createElement('div'); acts.className = 'odbar'; acts.id = 'odacts'; acts.style.display = 'none'; document.body.appendChild(acts);
   const log = document.createElement('div'); log.className = 'odbar'; log.id = 'odlog'; document.body.appendChild(log);
   const unitp = document.createElement('div'); unitp.className = 'odbar'; unitp.id = 'odunit'; document.body.appendChild(unitp); ui.unit = unitp;
   ui.info = top.querySelector('#odinfo'); ui.acts = acts; ui.log = log;
-  top.querySelector('#odauto').onclick = (e) => { auto = !auto; e.target.textContent = '위임 ' + (auto ? 'ON' : 'OFF'); e.target.classList.toggle('on', auto); loop(); };
-  top.querySelector('#odspd').onclick = (e) => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = '속도 x' + speed; };
+  top.querySelector('#odauto').onclick = (e) => { auto = !auto; e.target.textContent = L('위임 ', 'Auto ') + (auto ? 'ON' : 'OFF'); e.target.classList.toggle('on', auto); loop(); };
+  top.querySelector('#odspd').onclick = (e) => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = L('속도 x', 'Speed x') + speed; };
   const fg = document.createElement('button'); fg.id = 'odfig';
   fg.style.cssText = "position:fixed;left:62px;bottom:12px;z-index:30;height:42px;padding:0 12px;color:#e9dfc8;background:rgba(26,20,15,.88);border:1px solid #8f6f2c;border-radius:21px;cursor:pointer;font:700 12px 'Noto Sans KR',system-ui,sans-serif";
-  const fgl = () => { fg.textContent = figMode === 'sprite' ? '🖼 스프라이트' : '🧊 복셀 피겨'; fg.title = '유닛 표시 전환 (스프라이트 / 복셀 피겨)'; };
+  const fgl = () => { fg.textContent = figMode === 'sprite' ? L('🖼 스프라이트', '🖼 Sprite') : L('🧊 복셀 피겨', '🧊 Voxel figure'); fg.title = L('유닛 표시 전환 (스프라이트 / 복셀 피겨)', 'Switch unit display (sprite / voxel figure)'); };
   fgl(); fg.onclick = async (e) => { e.stopPropagation(); fg.disabled = true; await setFigMode(figMode === 'sprite' ? 'voxel' : 'sprite'); fgl(); fg.disabled = false; };
   document.body.appendChild(fg);
   top.querySelector('#odquit').onclick = () => { location.href = 'index.html'; };
@@ -540,21 +541,21 @@ if (!noui) {
 function refreshUi() {
   if (noui) return;
   { const pl = B.turn === 'P', od = (t, l) => `<div class="hudod ${t}">${l}<b>${B.od[t]}</b><div class="g"><i style="width:${Math.min(100, B.od[t] * 10)}%"></i></div></div>`;
-    ui.info.innerHTML = `<span class="hudt">제 ${B.count} 턴</span><span class="hudside ${pl ? 'P' : 'E'}">${pl ? (auto ? '아군 · 위임' : '아군 차례') : '적 차례'}</span>${od('P', '아군 OD')}${od('E', '적 OD')}`; }
+    ui.info.innerHTML = `<span class="hudt">${L('제 ' + B.count + ' 턴', 'Turn ' + B.count)}</span><span class="hudside ${pl ? 'P' : 'E'}">${pl ? (auto ? L('아군 · 위임', 'Ally · Auto') : L('아군 차례', 'Ally turn')) : L('적 차례', 'Enemy turn')}</span>${od('P', L('아군 OD', 'Ally OD'))}${od('E', L('적 OD', 'Enemy OD'))}`; }
   { const su = sel && sel.unit.hp > 0 ? sel.unit : null;
-    if (su) { const c = C.CLASSES[su.id]; ui.unit.innerHTML = `<div class="nm">${c.name}<em>Lv ${su.lv}</em></div><div class="hb"><i style="width:${su.hp / su.maxhp * 100}%"></i></div><div class="st"><span>HP ${su.hp}/${su.maxhp}</span><span>공 ${su.atk || c.atk}</span><span>방 ${su.def || c.def}</span></div>`; ui.unit.style.display = 'flex'; } else ui.unit.style.display = 'none'; }
-  ui.log.textContent = B.log.slice(-6).join('  |  '); ui.log.style.display = B.log.length ? 'flex' : 'none';
+    if (su) { const c = C.CLASSES[su.id]; ui.unit.innerHTML = `<div class="nm">${N(c.name)}<em>Lv ${su.lv}</em></div><div class="hb"><i style="width:${su.hp / su.maxhp * 100}%"></i></div><div class="st"><span>HP ${su.hp}/${su.maxhp}</span><span>${L('공', 'ATK')} ${su.atk || c.atk}</span><span>${L('방', 'DEF')} ${su.def || c.def}</span></div>`; ui.unit.style.display = 'flex'; } else ui.unit.style.display = 'none'; }
+  ui.log.textContent = B.log.slice(-6).map(window.I18N.logFmt).join('  |  '); ui.log.style.display = B.log.length ? 'flex' : 'none';
   ui.acts.style.display = 'none'; ui.acts.innerHTML = '';
   if (!sel || mode === 'move' || B.turn !== 'P' || auto) return;
   const u = sel.unit, c = C.CLASSES[u.id];
   const mk = (t, f, d) => { const b = document.createElement('button'); b.textContent = t; b.disabled = !!d; b.onclick = f; ui.acts.appendChild(b); };
-  mk('공격', () => { tgts = C.targets(B, u, false); mode = 'atk'; showHl(tgts.map((t) => [t.x, t.y]), hlRed); refreshUi(); }, !C.targets(B, u, false).length);
+  mk(L('공격', 'Attack'), () => { tgts = C.targets(B, u, false); mode = 'atk'; showHl(tgts.map((t) => [t.x, t.y]), hlRed); refreshUi(); }, !C.targets(B, u, false).length);
   c.skills.forEach((S, i) => {
     const heal = C.isHeal(S), okSk = u.lv >= S.lv && B.od.P >= S.od && C.targets(B, u, S).length;
-    mk(`${S.name} (OD${S.od})`, () => { skI = i; tgts = C.targets(B, u, S); mode = 'skill'; showHl(tgts.map((t) => [t.x, t.y]), heal ? hlGreen : hlRed); refreshUi(); }, !okSk);
+    mk(`${N(S.key)} (OD${S.od})`, () => { skI = i; tgts = C.targets(B, u, S); mode = 'skill'; showHl(tgts.map((t) => [t.x, t.y]), heal ? hlGreen : hlRed); refreshUi(); }, !okSk);
   });
-  mk('대기', () => exec({ unit: u, to: null, kind: 'wait' }));
-  mk('이동 취소', () => { u.x = sel.ux; u.y = sel.uy; snapUnit(u); sel = null; mode = null; showHl([]); setGuide(null); ring.visible = false; refreshUi(); });
+  mk(L('대기', 'Wait'), () => exec({ unit: u, to: null, kind: 'wait' }));
+  mk(L('이동 취소', 'Cancel move'), () => { u.x = sel.ux; u.y = sel.uy; snapUnit(u); sel = null; mode = null; showHl([]); setGuide(null); ring.visible = false; refreshUi(); });
   ui.acts.style.display = 'flex';
 }
 function snapUnit(u) { const o = unitObjs.get(u); if (o) o.root.position.set(wx(u.x), unitBaseY(u), wz(u.y)); }
@@ -577,7 +578,7 @@ async function exec(a) { // 행동 실행 + 연출
     const c = C.CLASSES[u.id], heal = a.kind === 'skill' && C.isHeal(C.getSkill(u, a.skill === undefined ? true : a.skill));
     const melee = c.rmax === 1 || (c.grp === 'M' && !(a.kind === 'skill' && C.getSkill(u, a.skill === undefined ? true : a.skill).rmaxBonus));
     const SK = a.kind === 'skill' ? C.getSkill(u, a.skill === undefined ? true : a.skill) : null;
-    if (SK && SK.name) floatText(u.x, u.y, SK.name, '#ffe9a0', true);
+    if (SK && SK.name) floatText(u.x, u.y, N(SK.key), '#ffe9a0', true);
     const FX = SK ? fxFor(u, SK) : null;
     if (SK && !noui && isUlt(u, SK)) await cutIn(u, SK, u.team === 'E');
     if (SK && !noui) { if (FX.charge) playFx(FX.charge, u.x, u.y, 1.6); await animCharge(u, heal ? 0x6fe89a : skillCol(u.id, true)); }
@@ -641,12 +642,12 @@ function onHover(x, y) {
 }
 function endCard() {
   const a0 = C.achDone(save), r = C.finish(save, B); persist(); const win = B.over === 'win';
-  const newA = C.ACH.filter((a) => C.achDone(save).includes(a.id) && !a0.includes(a.id)).map((a) => a.name);
+  const newA = C.ACH.filter((a) => C.achDone(save).includes(a.id) && !a0.includes(a.id)).map((a) => N(a.name));
   const killed = B.units.filter((u) => u.team === 'E' && u.hp <= 0).length, alive = B.units.filter((u) => u.team === 'P' && u.hp > 0).length;
   if (window.Snd) { Snd.music(null); Snd.sfx(win ? 'win' : 'lose'); if (win) setTimeout(() => Snd.sfx('coin'), 500); }
   if (noui) return;
   const d = document.createElement('div'); d.id = 'odend';
-  d.innerHTML = `<div class="card"><div class="ttl ${win ? 'w' : 'l'}">${win ? '승 리' : '패 배'}</div><div>${win ? r.gold + 'G 획득' + (' · RP +' + r.rp + (r.rankUp ? ' · 랭크업! 코스트 상한 +' + r.rankUp : '')) : '위로금 ' + r.gold + 'G · RP +' + r.rp}</div><div style="font-size:13px;color:#b9ab8a;margin-top:6px">${B.count}턴 · 처치 ${killed} · 생존 ${alive}/${B.units.filter((u) => u.team === 'P').length}</div>${newA.length ? `<div style="margin-top:8px;color:#f1d98f">◆ 업적 달성: ${newA.join(', ')}</div>` : ''}<button onclick="location.href='index.html'">로비로 돌아가기</button></div>`;
+  d.innerHTML = `<div class="card"><div class="ttl ${win ? 'w' : 'l'}">${win ? L('승 리', 'VICTORY') : L('패 배', 'DEFEAT')}</div><div>${win ? r.gold + L('G 획득', 'G earned') + (' · RP +' + r.rp + (r.rankUp ? L(' · 랭크업! 코스트 상한 +', ' · Rank up! Cost cap +') + r.rankUp : '')) : L('위로금 ', 'Consolation ') + r.gold + 'G · RP +' + r.rp}</div><div style="font-size:13px;color:#b9ab8a;margin-top:6px">${L(B.count + '턴 · 처치 ' + killed + ' · 생존 ', B.count + ' turns · Defeated ' + killed + ' · Survivors ')}${alive}/${B.units.filter((u) => u.team === 'P').length}</div>${newA.length ? `<div style="margin-top:8px;color:#f1d98f">◆ ${L('업적 달성', 'Achievement unlocked')}: ${newA.join(', ')}</div>` : ''}<button onclick="location.href='index.html'">${L('로비로 돌아가기', 'Back to lobby')}</button></div>`;
   document.body.appendChild(d);
 }
 function loop() {
@@ -698,11 +699,11 @@ function hoverTip(t, cx, cy) {
   if (!tip) { tip = document.createElement('div'); tip.style.cssText = "position:fixed;z-index:25;pointer-events:none;display:none;background:rgba(22,17,13,.94);border:1px solid #8f6f2c;border-radius:3px;padding:6px 9px;font:12px 'Noto Sans KR',sans-serif;color:#e9dfc8;line-height:1.5"; document.body.appendChild(tip); }
   const u = t && B && C.at(B, t[0], t[1]);
   if (!t || !B || noui) { tip.style.display = 'none'; return; }
-  const TN = C.TERRAIN[B.map[t[1]][t[0]]], tl2 = `${TN.name}${TN.def ? ' · 방어 +' + Math.round(TN.def * 100) + '%' : ''} · 고도 ${B.hm[t[1]][t[0]]}`;
+  const TN = C.TERRAIN[B.map[t[1]][t[0]]], tl2 = `${N(TN.name)}${TN.def ? L(' · 방어 +', ' · Defense +') + Math.round(TN.def * 100) + '%' : ''} · ${L('고도', 'Height')} ${B.hm[t[1]][t[0]]}`;
   if (!u) { tip.innerHTML = `<span style="color:#b9ab8a">${tl2}</span>`; tip.style.left = Math.min(innerWidth - 190, cx + 14) + 'px'; tip.style.top = (cy + 14) + 'px'; tip.style.display = 'block'; return; }
   const c = C.CLASSES[u.id], mx = u.maxhp;
-  tip.innerHTML = `<b style="color:${u.team === 'P' ? '#8fc3ff' : '#ff9a8a'}">${c.name}</b> Lv${u.lv} <span style="color:#b9ab8a">${{ M: '근접', A: '궁병', G: '마법', R: '도적', H: '신성' }[c.grp] || ''}</span><br>HP ${u.hp}/${mx} · 공 ${u.atk} · 방 ${u.def} · 이동 ${u.mov}<br><span style="color:#b9ab8a">${tl2}</span>`;
-  if (sel && sel.unit && (mode === 'atk' || mode === 'skill') && tgts.includes(u)) { const S = mode === 'skill' ? C.getSkill(sel.unit, skI) : null, di = C.dmgInfo(B, sel.unit, u, S ? S.mult : 1); if (!S || !C.isHeal(S)) tip.innerHTML += `<br><b style="color:#ffd34d">예상 피해 ${di.dmg}${di.kill ? ' (처치)' : ''}</b>${di.notes.length ? ' <span style="color:#b9ab8a">' + di.notes.join(' · ') + '</span>' : ''}`; }
+  tip.innerHTML = `<b style="color:${u.team === 'P' ? '#8fc3ff' : '#ff9a8a'}">${N(c.name)}</b> Lv${u.lv} <span style="color:#b9ab8a">${GN(c.grp)}</span><br>HP ${u.hp}/${mx} · ${L('공', 'ATK')} ${u.atk} · ${L('방', 'DEF')} ${u.def} · ${L('이동', 'MOV')} ${u.mov}<br><span style="color:#b9ab8a">${tl2}</span>`;
+  if (sel && sel.unit && (mode === 'atk' || mode === 'skill') && tgts.includes(u)) { const S = mode === 'skill' ? C.getSkill(sel.unit, skI) : null, di = C.dmgInfo(B, sel.unit, u, S ? S.mult : 1); if (!S || !C.isHeal(S)) tip.innerHTML += `<br><b style="color:#ffd34d">${L('예상 피해', 'Est. damage')} ${di.dmg}${di.kill ? L(' (처치)', ' (kill)') : ''}</b>${di.notes.length ? ' <span style="color:#b9ab8a">' + di.notes.map(window.I18N.note).join(' · ') + '</span>' : ''}`; }
   tip.style.left = Math.min(innerWidth - 190, cx + 14) + 'px'; tip.style.top = (cy + 14) + 'px'; tip.style.display = 'block';
 }
 el_.addEventListener('pointerup', (e) => {
@@ -744,7 +745,7 @@ function frame(now) {
 
 // ===== 부트 =====
 (async () => {
-  const ldEl = document.createElement('div'); ldEl.textContent = '전장을 쌓는 중…'; ldEl.style.cssText = "position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);padding:10px 22px;background:#1b1510e6;color:#e9dfc8;border:1px solid #c9a24a;border-radius:3px;font:600 14px 'Noto Sans KR',system-ui;z-index:50;pointer-events:none"; document.body.appendChild(ldEl);
+  const ldEl = document.createElement('div'); ldEl.textContent = L('전장을 쌓는 중…', 'Building the battlefield…'); ldEl.style.cssText = "position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);padding:10px 22px;background:#1b1510e6;color:#e9dfc8;border:1px solid #c9a24a;border-radius:3px;font:600 14px 'Noto Sans KR',system-ui;z-index:50;pointer-events:none"; document.body.appendChild(ldEl);
   requestAnimationFrame(frame); // 로딩 중에도 지형부터 표시
   await Promise.all(B.units.filter((u) => u.hp > 0).map((u) => makeUnitObj(u)));
   ldEl.remove();
@@ -754,7 +755,7 @@ function frame(now) {
 
   if (hp.has('pick') && !noui) pickUnit(C.alive(B, 'P')[+hp.get('pick') || 0]); // 캡처 검증용
   if (hp.has('endtest') && !noui) { B.over = hp.get('endtest') === 'lose' ? 'lose' : 'win'; endCard(); }
-  if (hp.has('demo') && !noui) { auto = true; const b = document.querySelector('#odauto'); if (b) { b.textContent = '위임 ON'; b.classList.add('on'); } loop(); }
+  if (hp.has('demo') && !noui) { auto = true; const b = document.querySelector('#odauto'); if (b) { b.textContent = L('위임 ON', 'Auto ON'); b.classList.add('on'); } loop(); }
   if (hp.has('selftest')) {
     (async () => {
       try {

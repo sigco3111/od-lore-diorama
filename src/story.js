@@ -45,8 +45,9 @@
     function show() {
       const sc = SCENES[keys[ki]];
       if (li === 0) { const im = $('#odsimg'); im.style.backgroundImage = 'url(assets/story/' + sc.img + '.jpg)'; im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; }
-      $('#odsttl').textContent = sc.title; $('#odstxt').textContent = sc.lines[li];
-      $('#odsnext').textContent = (li === sc.lines.length - 1 && ki === keys.length - 1) ? '닫기' : '다음';
+      const N = window.I18N ? window.I18N.n : (x) => x, L = window.I18N ? window.I18N.L : (a) => a;
+      $('#odsttl').textContent = N(sc.title); $('#odstxt').textContent = N(sc.lines[li]); $('#odsskip').textContent = L('건너뛰기', 'Skip');
+      $('#odsnext').textContent = (li === sc.lines.length - 1 && ki === keys.length - 1) ? L('닫기', 'Close') : L('다음', 'Next');
     }
     function next() { const sc = SCENES[keys[ki]]; if (li < sc.lines.length - 1) { li++; show(); } else if (ki < keys.length - 1) { ki++; li = 0; show(); } else finish(); }
     function finish() { ov.remove(); document.removeEventListener('keydown', key); if (done) done(); }

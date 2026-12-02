@@ -99,6 +99,8 @@
   Object.assign(CLASSES, MONSTERS);
   const PLAYABLE = Object.keys(CLASSES).filter((k) => !CLASSES[k].mon);
   for (const k in CLASSES) CLASSES[k].skill = CLASSES[k].skills[0];
+  // 스킬 고정 키: 화면에 보이는 이름(언어별)과 이펙트 연결을 분리한다. key는 언어와 무관한 내부 이름.
+  for (const k in CLASSES) CLASSES[k].skills.forEach((s) => { s.key = s.name; });
   // 상성: 근접>민첩>마법>근접, 원거리<->치유
   const GSTRONG = { M: 'A', A: 'G', G: 'M', R: 'H', H: 'R' };
   const TERRAIN = { '.': { name: '평지', cost: 1, def: 0 }, 'f': { name: '숲', cost: 2, def: 0.2 }, '~': { name: '물', cost: 99, def: 0 } };
@@ -244,7 +246,8 @@
   function hit(b, a, t, mult, sn) {
     const d = calcDmg(b, a, t, mult); t.hp = Math.max(0, t.hp - d);
     b.od[t.team] += Math.ceil(d / 10); // 피격 시 오드 충전
-    b.log.push(`${CLASSES[a.id].name}${sn ? '[' + sn + ']' : ''} → ${CLASSES[t.id].name} ${d} 피해`); return d;
+    const ko = `${CLASSES[a.id].name}${sn ? '[' + sn + ']' : ''} → ${CLASSES[t.id].name} ${d} 피해`; // 한국어 원문 (toString)
+    b.log.push({ a: CLASSES[a.id].name, sn, t: CLASSES[t.id].name, d, toString() { return ko; } }); return d;
   }
   // action: {unit, to:[x,y], kind:'attack'|'skill'|'wait', skill:index, target:unit}
   function act(b, a) {

@@ -10,6 +10,7 @@ import { THEMES } from './themes.js';
 import { VS } from './diorama.js';
 
 const $ = (s) => document.querySelector(s);
+const L = window.I18N.L, N = window.I18N.n;
 const qs = new URLSearchParams(location.hash.slice(1));
 const state = {
   stage: Math.min(39, Math.max(0, (+qs.get('s') || 1) - 1)),
@@ -108,16 +109,16 @@ function makeGrid(sc) {
 
 function hud(sc) {
   const st = sc.stage, T = THEMES[st.theme];
-  $('#st-name').textContent = st.name;
-  $('#st-badges').innerHTML = `<span class="badge theme">${T.label}</span><span class="badge">${sc.dio.W}×${sc.dio.H} 칸</span><span class="badge">높이 0~${Math.max(...st.h.flatMap((r) => r.split('').map(Number)))}</span>`;
+  $('#st-name').textContent = N(st.name);
+  $('#st-badges').innerHTML = `<span class="badge theme">${N(T.label)}</span><span class="badge">${sc.dio.W}×${sc.dio.H} ${L('칸', 'tiles')}</span><span class="badge">${L('높이', 'Height')} 0~${Math.max(...st.h.flatMap((r) => r.split('').map(Number)))}</span>`;
   const forest = st.map.join('').split('f').length - 1, water = st.map.join('').split('~').length - 1;
-  const kinds = {}; st.enemy.forEach((e) => { const n = data.classes[e[0]].name; kinds[n] = (kinds[n] || 0) + 1; });
+  const kinds = {}; st.enemy.forEach((e) => { const n = N(data.classes[e[0]].name); kinds[n] = (kinds[n] || 0) + 1; });
   const list = Object.entries(kinds).map(([n, c]) => `${n}${c > 1 ? '×' + c : ''}`).join(', ');
-  $('#st-units').innerHTML = `<div><span class="dot" style="background:var(--blue)"></span><b>아군</b> ${st.player.length}명 배치</div><div><span class="dot" style="background:var(--red)"></span><b>적</b> ${st.enemy.length}명 · ${list}</div><div style="margin-top:4px">숲 ${forest}칸 · ${st.theme === 'lava' ? '용암' : st.theme === 'snow' ? '얼음 호수' : '물'} ${water}칸</div>`;
+  $('#st-units').innerHTML = `<div><span class="dot" style="background:var(--blue)"></span><b>${L('아군', 'Allies')}</b> ${L(st.player.length + '명 배치', st.player.length + ' deployed')}</div><div><span class="dot" style="background:var(--red)"></span><b>${L('적', 'Enemies')}</b> ${L(st.enemy.length + '명', String(st.enemy.length))} · ${list}</div><div style="margin-top:4px">${N('숲')} ${forest}${L('칸', ' tiles')} · ${N(st.theme === 'lava' ? '용암' : st.theme === 'snow' ? '얼음 호수' : '물')} ${water}${L('칸', ' tiles')}</div>`;
   $('#b-idx').textContent = `${state.stage + 1} / ${data.stages.length}`;
   const p = new URLSearchParams(); p.set('s', state.stage + 1); if (state.unit !== 'sprite') p.set('u', state.unit);
   history.replaceState(null, '', '#' + p.toString());
-  document.title = `${st.name} · 오드 로어 복셀 디오라마`;
+  document.title = `${N(st.name)} · ${L('오드 로어 복셀 디오라마', 'ODD LORE Voxel Diorama')}`;
 }
 
 function sync() {
@@ -170,7 +171,7 @@ const gal = $('#gallery'), grid = $('#g-grid');
 data.stages.forEach((st, i) => {
   const T = THEMES[st.theme];
   const el = document.createElement('div'); el.className = 'card'; el.dataset.i = i;
-  el.innerHTML = `<div class="im"><span>…</span></div><span class="tag">${T.label}</span><div class="meta"><div class="t">${st.name}</div><div class="s">${st.h[0].length}×${st.h.length} · 적 ${st.enemy.length}</div></div>`;
+  el.innerHTML = `<div class="im"><span>…</span></div><span class="tag">${N(T.label)}</span><div class="meta"><div class="t">${N(st.name)}</div><div class="s">${st.h[0].length}×${st.h.length} · ${L('적', 'Enemies')} ${st.enemy.length}</div></div>`;
   el.onclick = () => { toggleGallery(false); loadStage(i, { keepView: true }); };
   grid.appendChild(el);
 });

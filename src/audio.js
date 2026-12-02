@@ -1,6 +1,7 @@
 // 효과음/BGM. 브라우저 자동재생 제한 때문에 첫 클릭/터치 후 재생 시작.
 (function () {
   const KEY = 'od-lore-sound-v1', base = 'assets/audio/';
+  const Lx = (ko, en) => (window.I18N ? window.I18N.L(ko, en) : ko);
   const st = (() => { try { return Object.assign({ on: true, music: 0.35, sfx: 0.6 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { on: true, music: 0.35, sfx: 0.6 }; } })();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } };
   // WebAudio: iOS는 HTMLAudio.volume을 무시하므로 GainNode로 음량 제어 (없으면 volume 속성으로 대체)
@@ -41,7 +42,7 @@
   function toggle() { st.on = !st.on; save(); applyVol(); if (bgm) { if (st.on) bgm.play().catch(() => {}); else bgm.pause(); } btn(); }
   function debug() { return { on: st.on, music: st.music, sfx: st.sfx, ctx: ac ? ac.state : 'none', musicGain: mg ? mg.gain.value : null, sfxGain: sg ? sg.gain.value : null, bgmViaGain: !!bsrc, bgmElVol: bgm ? bgm.volume : null, bgmPaused: bgm ? bgm.paused : null, bufs: Object.keys(bufs).length }; }
   let b = null, m = null;
-  function btn() { if (!b) return; b.textContent = st.on ? '소리 ON' : '소리 OFF'; b.style.opacity = st.on ? 1 : 0.6; if (m) { m.textContent = st.on ? '🔊' : '🔇'; m.title = '볼륨 설정 (음소거 M)'; m.style.opacity = st.on ? 0.9 : 1; m.style.borderColor = st.on ? '#8f6f2c' : '#b33'; } }
+  function btn() { if (!b) return; b.textContent = st.on ? (window.I18N ? I18N.L('소리 ON', 'Sound ON') : '소리 ON') : (window.I18N ? I18N.L('소리 OFF', 'Sound OFF') : '소리 OFF'); b.style.opacity = st.on ? 1 : 0.6; if (m) { m.textContent = st.on ? '🔊' : '🔇'; m.title = window.I18N ? I18N.L('볼륨 설정 (음소거 M)', 'Volume settings (mute: M)') : '볼륨 설정 (음소거 M)'; m.style.opacity = st.on ? 0.9 : 1; m.style.borderColor = st.on ? '#8f6f2c' : '#b33'; } }
   function mount() {
     b = document.createElement('button'); b.id = 'odsnd';
     b.style.cssText = "position:fixed;right:12px;top:12px;z-index:20;font:700 12px 'Noto Sans KR',system-ui,sans-serif;color:#e9dfc8;background:linear-gradient(#3a2f23,#2a2119);border:1px solid #8f6f2c;border-radius:3px;padding:5px 11px;cursor:pointer";
@@ -56,8 +57,8 @@
     pn = document.createElement('div'); pn.id = 'odvol';
     pn.style.cssText = "position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:40;width:min(300px,88vw);box-sizing:border-box;background:rgba(26,20,15,.96);border:1px solid #8f6f2c;border-radius:6px;padding:12px 14px;color:#e9dfc8;font:13px 'Noto Sans KR',system-ui,sans-serif;box-shadow:0 6px 24px #000a";
     const row = (lab, k) => `<label style="display:flex;align-items:center;gap:10px;margin:10px 0"><span style="width:52px">${lab}</span><input type="range" min="0" max="100" value="${Math.round(st[k] * 100)}" data-k="${k}" style="flex:1;height:28px;accent-color:#c9a14a"><span data-v="${k}" style="width:34px;text-align:right">${Math.round(st[k] * 100)}%</span></label>`;
-    pn.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#d9b45a">볼륨</b><span><button id="odvm" style="font:700 12px inherit;color:#e9dfc8;background:#3a2f23;border:1px solid #8f6f2c;border-radius:3px;padding:6px 12px;cursor:pointer"></button> <button id="odvx" style="font:700 12px inherit;color:#e9dfc8;background:#2a2119;border:1px solid #8f6f2c;border-radius:3px;padding:6px 12px;cursor:pointer">닫기</button></span></div>${row('음악', 'music')}${row('효과음', 'sfx')}`;
-    const mb = () => { pn.querySelector('#odvm').textContent = st.on ? '음소거' : '소리 켜기'; };
+    pn.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#d9b45a">${Lx('볼륨', 'Volume')}</b><span><button id="odvm" style="font:700 12px inherit;color:#e9dfc8;background:#3a2f23;border:1px solid #8f6f2c;border-radius:3px;padding:6px 12px;cursor:pointer"></button> <button id="odvx" style="font:700 12px inherit;color:#e9dfc8;background:#2a2119;border:1px solid #8f6f2c;border-radius:3px;padding:6px 12px;cursor:pointer">${Lx('닫기', 'Close')}</button></span></div>${row(Lx('음악', 'Music'), 'music')}${row(Lx('효과음', 'SFX'), 'sfx')}`;
+    const mb = () => { pn.querySelector('#odvm').textContent = st.on ? Lx('음소거', 'Mute') : Lx('소리 켜기', 'Sound on'); };
     mb(); document.body.appendChild(pn);
     pn.addEventListener('pointerdown', (e) => e.stopPropagation());
     pn.addEventListener('click', (e) => e.stopPropagation());
