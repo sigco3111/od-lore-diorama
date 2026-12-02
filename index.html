@@ -1,49 +1,8 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>오드 로어 복셀 디오라마</title>
-<meta name="description" content="오드 로어: 재기의 부대의 40개 전장을 3D 복셀 디오라마로 감상하는 갤러리 뷰어">
-<link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
-</head>
-<body>
-<div id="stage"></div>
-<div id="vig"></div>
-
-<header id="hud" class="panel">
-  <div class="brand">OD LORE <span>복셀 디오라마</span></div>
-  <h1 id="st-name">…</h1>
-  <div id="st-badges"></div>
-  <div id="st-units"></div>
-</header>
-
-<nav id="bar" class="panel">
-  <button id="b-prev" title="이전 전장 (←)">◀</button>
-  <button id="b-gal" class="wide" title="전체 갤러리 (Tab)"><span id="b-idx">1 / 40</span> 갤러리</button>
-  <button id="b-next" title="다음 전장 (→)">▶</button>
-  <i class="sep"></i>
-  <div class="seg" id="seg-unit" title="유닛 표시 (1·2·3)">
-    <button data-u="sprite" class="on">스프라이트</button>
-    <button data-u="voxel">복셀 피겨</button>
-    <button data-u="none">없음</button>
-  </div>
-  <i class="sep"></i>
-  <button id="b-squad" class="tog on" title="아군 표시">아군</button>
-  <button id="b-rot" class="tog on" title="자동 회전 (R)">회전</button>
-  <button id="b-grid" class="tog" title="격자 (G)">격자</button>
-  <button id="b-shot" title="스크린샷 저장 (P)">📷</button>
-</nav>
-
-<div id="tip"></div>
-<div id="loading"><div>복셀을 쌓는 중…</div></div>
-
-<section id="gallery" hidden>
-  <div class="g-head"><h2>전장 갤러리 <small>40개 스테이지</small></h2><button id="g-close">닫기 ✕</button></div>
-  <div id="g-grid"></div>
-</section>
-
-<script type="module" src="src/app.js"></script>
-</body>
-</html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오드 로어: 재기의 부대</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="game.css?v=h4"></head>
+<body><div id="app">
+<h1>오드 로어: 재기의 부대<small>ODD LORE · REBIRTH SQUAD</small></h1>
+<div id="screen"></div>
+</div>
+<script src="src/audio.js?v=5"></script><script src="src/core.js?v=20261202zx"></script><script src="src/story.js?v=2"></script><script src="src/ui.js?v=20261202zx"></script></body></html>
