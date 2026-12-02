@@ -66,7 +66,8 @@ const cam = R.cam;
 const tyv = dio.maxTop * VS * 0.3;
 function aim() {
   const aspect = R.dw / R.dh;
-  const h = Math.max(span * 0.95, span * 1.32 / aspect) / zoom;
+  const wfit = aspect < 0.7 ? 1.02 : 1.32; // 세로 화면에서는 맵이 폭을 채우게
+  const h = Math.max(span * 0.95, span * wfit / aspect) / zoom;
   cam.left = -h * aspect / 2; cam.right = h * aspect / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.near = 1; cam.far = 210;
   const e = THREE.MathUtils.degToRad(el), a = THREE.MathUtils.degToRad(az);
   const d = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
