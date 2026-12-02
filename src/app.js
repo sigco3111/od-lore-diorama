@@ -104,7 +104,7 @@ function hud(sc) {
   $('#b-idx').textContent = `${state.stage + 1} / ${data.stages.length}`;
   const p = new URLSearchParams(); p.set('s', state.stage + 1); if (state.unit !== 'sprite') p.set('u', state.unit);
   history.replaceState(null, '', '#' + p.toString());
-  document.title = `${N(st.name)} · ${L('오드 로어 복셀 디오라마', 'ODD LORE Voxel Diorama')}`;
+  document.title = `${N(st.name)} · ${L('오드 로어 복셀 디오라마', 'OD LORE Voxel Diorama')}`;
 }
 
 function sync() {
