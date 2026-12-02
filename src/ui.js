@@ -4,6 +4,17 @@
   const persist = () => localStorage.setItem(KEY, JSON.stringify(save));
   let msg = '';
   const h = (s) => { $.innerHTML = s; };
+  const ask = (title, body, okText, onOk) => {
+    const old = document.getElementById('askm'); if (old) old.remove();
+    const m = document.createElement('div'); m.id = 'askm'; m.className = 'askm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="askb"><h4></h4><p></p><div class="askr"><button class="askc">취소</button><button class="asko"></button></div></div>';
+    m.querySelector('h4').textContent = title; m.querySelector('p').textContent = body; const ok = m.querySelector('.asko'); ok.textContent = okText;
+    const close = () => { document.removeEventListener('keydown', key); m.remove(); };
+    const key = (e) => { if (e.key === 'Escape') close(); };
+    m.querySelector('.askc').onclick = close; m.onclick = (e) => { if (e.target === m) close(); };
+    ok.onclick = () => { close(); onOk(); };
+    document.addEventListener('keydown', key); document.body.appendChild(m); m.querySelector('.askc').focus();
+  };
 
   const THBG = { grass: 'autumn_top', autumn: 'autumn_top', swamp: 'swamp_top', dungeon: 'dungeon_top', snow: 'snow_top', desert: 'desert_top', lava: 'lava_top' };
   const CHAP = ['제1장 · 재기의 서막', '제2장 · 어둠의 잔재', '제3장 · 균열의 땅', '제4장 · 불과 서리', '제5장 · 최후의 시련'];
@@ -35,7 +46,7 @@
     stages += '</div>';
     h(`<div class="top"><div class="st"><b>${save.gold.toLocaleString()} G</b><span>골드</span></div><div class="st"><b>랭크 ${save.rank || 0}</b><span>${save.rp || 0} / ${C.rankNeed(save.rank || 0)} RP</span></div><div class="st"><b>${C.squadCost(save.squad)} / ${save.costCap}</b><span>코스트</span></div><span class="sp"></span><button id="grow">클래스 육성</button><button id="form">부대 편성</button><button id="howto">게임 방법</button><button id="colo">투기장</button><button id="codex">몬스터 도감</button><button id="story">스토리</button><button id="ach">업적 ${C.achDone(save).length}/${C.ACH.length}</button><button id="bk">백업</button><button id="reset">초기화</button></div>${msg ? `<div class="notice">${msg}</div>` : ''}<h3>출전 지역</h3>${stages}`);
     $.querySelector('#grow').onclick = grow; $.querySelector('#form').onclick = form; $.querySelector('#howto').onclick = howto; $.querySelector('#colo').onclick = colo; $.querySelector('#codex').onclick = codex; $.querySelector('#ach').onclick = ach; $.querySelector('#story').onclick = replayStory;
-    $.querySelector('#bk').onclick = backup; $.querySelector('#reset').onclick = () => { if (confirm('저장 데이터를 지울까요?')) { save = C.newSave(); persist(); menu(); } };
+    $.querySelector('#bk').onclick = backup; $.querySelector('#reset').onclick = () => { ask('저장 데이터를 지울까요?', '진행 상황과 골드, 클래스 육성이 모두 사라지고 되돌릴 수 없습니다.', '지우기', () => { save = C.newSave(); persist(); menu(); }); };
     $.querySelectorAll('[data-ch3]').forEach((b) => (b.onclick = () => { if (!C.squadValid(save)) { msg = '편성이 올바르지 않습니다. 코스트 상한과 클래스 레벨을 확인하세요.'; return menu(); } location.href = 'view3d.html#s=' + b.dataset.ch3 + '&ch=1'; }));
     $.querySelectorAll('[data-st3]').forEach((b) => (b.onclick = () => { if (!C.squadValid(save)) { msg = '편성이 올바르지 않습니다. 코스트 상한과 클래스 레벨을 확인하세요.'; return menu(); } gate(+b.dataset.st3, () => { location.href = 'view3d.html#s=' + b.dataset.st3; }); }));
   }

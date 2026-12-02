@@ -59,3 +59,10 @@ canvas{width:100%;max-width:900px;background:#2d3a2a;border:2px solid var(--gold
 .slot span{font-size:11px;line-height:1.4;font-weight:600}.slot span br+*{}@media(max-width:560px){.slot span{font-size:9.5px;padding:2px}}
 
 @media(max-width:640px){#odmute{left:auto!important;right:10px!important;bottom:10px!important;width:38px!important;height:38px!important;opacity:.8}}
+
+.askm{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.askb{max-width:360px;width:100%;background:linear-gradient(#251d17,#17120f);border:2px solid var(--gold2);border-radius:4px;padding:18px 18px 14px;box-shadow:0 8px 30px #000c}
+.askb h4{font:700 18px 'Gowun Batang',serif;color:var(--gold);margin:0 0 8px}
+.askb p{margin:0 0 14px;font-size:13px;color:var(--mute)}
+.askr{display:flex;justify-content:flex-end;gap:6px}
+.askr .asko{border-color:var(--red);background:linear-gradient(#6a2a24,#45201c)}
