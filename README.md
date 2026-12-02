@@ -39,3 +39,7 @@
 
 ## 크레딧
 맵 데이터와 유닛 스프라이트는 [od-lore](https://github.com/sigco3111/od-lore)에서 가져왔습니다. 스프라이트는 원 프로젝트에서 AI 이미지 생성으로 제작한 것이며 재사용 조건은 프로젝트 소유자 판단에 따릅니다. Three.js는 MIT 라이선스입니다 (`vendor/three/LICENSE`).
+
+## 렌더러 / 크레딧
+- 화면은 [Cinderwatch](https://github.com/sigco3111/cinderwatch)(MIT, Copyright (c) 2026 kevintngo)의 후처리 체인(SSAO·안개·틸트시프트·블룸·디더)과 디테일 텍스처/물 셰이더를 이식해 사용합니다. `NOTICE`, `LICENSE-cinderwatch` 참고.
+- `classic.html`은 초기 단순 렌더러 버전입니다.
